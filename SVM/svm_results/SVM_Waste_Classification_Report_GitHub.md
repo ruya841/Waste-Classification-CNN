@@ -29,11 +29,13 @@ A scikit-learn pipeline standardized each block, applied PCA to HOG, and scaled 
 
 A grid search evaluated 36 settings using five-fold stratified cross-validation on 6,000 training images. It varied the HOG PCA size (50, 100 or 200), HOG weight (0.5 or 1.0), C (1 or 10) and gamma (scale, 0.1 or 0.03). Macro-F1 gave equal weight to both classes. The selected setting used 200 HOG components, a HOG weight of 0.5, C = 1 and gamma = scale. Its mean CV macro-F1 was 0.8645, with a fold standard deviation of 0.0064. The best 50-component run scored 0.8641, so the advantage of 200 components was small [2].
 
-![Figure 1. HOG variance retained (left) and best CV macro-F1 by PCA size (right).](svm_report_figures/hog_pca_and_cv.png)
+![Figure 1a. Cumulative explained variance for standardized HOG features.](pca_explained_variance.png)
 
-*Figure 1. HOG variance retained (left) and best CV macro-F1 by PCA size (right).*
+![Figure 1b. Best cross-validation macro-F1 by HOG PCA size.](cv_score_vs_pca_components.png)
 
-The first 200 components explained roughly 81% of standardized HOG variance, as read from Figure 1. The 200-component setting was selected for its CV score. It reduced the full vector from 1,948 to 384 features, a reduction of 80.3%.
+*Figures 1a and 1b. Cumulative HOG variance and best cross-validation macro-F1 by PCA size.*
+
+The first 200 components explained roughly 81% of standardized HOG variance, as shown in Figure 1a. The 200-component setting was selected for its CV score. It reduced the full vector from 1,948 to 384 features, a reduction of 80.3%.
 
 The ablation fit each configuration on the same stratified sample of 8,000 training images and evaluated it on validation. The configurations inherited the selected SVM settings. The scale setting for gamma adapts to the transformed features [2].
 
@@ -65,9 +67,11 @@ The selected model was fitted on all 19,502 training images. An SVM decision sco
 
 *Table 3. Final SVM metrics on the validation and test splits.*
 
-![Figure 2. Test confusion matrix (left) and ROC curve (right).](svm_report_figures/test_confusion_matrix_and_roc.png)
+![Figure 2a. Confusion matrix for the test split.](confusion_matrix_test.png)
 
-*Figure 2. Test confusion matrix (left) and ROC curve (right).*
+![Figure 2b. ROC curve for the test split.](roc_curve_test.png)
+
+*Figures 2a and 2b. Confusion matrix and ROC curve for the test split.*
 
 The model correctly classified 1,183 of 1,357 organic images and 957 of 1,081 recyclable images. It predicted recyclable for 174 organic images, which could contaminate a recycling stream. It predicted organic for 124 recyclable images, which could divert recoverable material. Organic recall was 87.18%, and recyclable recall was 88.53%.
 
@@ -77,7 +81,7 @@ Test macro-F1 was 0.0100 below validation macro-F1. The two held-out scores are 
 
 ## Error patterns and practical limitations
 
-![Figure 3. First 12 misclassified test examples in test-set order. This selection illustrates individual errors.](svm_report_figures/misclassified_test_examples.png)
+![Figure 3. First 12 misclassified test examples in test-set order.](misclassified_examples.png)
 
 *Figure 3. First 12 misclassified test examples in test-set order. This selection illustrates individual errors.*
 
