@@ -56,11 +56,13 @@ Resize every image to the same size first, otherwise the HOG vectors will have d
 
 - Concatenate into one vector per image (about 10,400 values).
 - Normalize the histograms (divide by pixel count).
-- **Balance the blocks:** HOG would be ~99.7% of the columns. Options:
-  - Resize to 64x64 or 128x128 before HOG.
-  - Use 16x16-pixel cells.
-  - Use a spatial grid for color and LBP.
-  - Reduce each block separately with PCA.
+- **Balance the blocks:** HOG would be ~99.7% of the columns, so it would dominate the SVM's distances and margin. Fix it in three stages so every feature type has a comparable effect and the total dimensionality drops:
+  1. **Shrink HOG at the source.** Compute HOG on a 128x128 grayscale image with 16x16-pixel cells (or 64x64 with 8x8 cells). With 9 orientations and 2x2-cell blocks this gives 7 x 7 blocks x 36 = **1,764 values** instead of ~10,404.
+  2. **Reduce the HOG block separately with PCA.** Standardize the HOG columns, then fit PCA on the training set only and keep enough components for ~95% variance (typically about 100-200). Treat the number of components as a hyperparameter tuned by cross-validation.
+  3. **Weight each block equally.** After standardizing, every column has variance 1, so a block's total influence is proportional to its number of columns. Divide each block by the square root of its column count so that color, HOG and LBP each contribute the same total variance. Optionally multiply each block by a weight (e.g., 0.5, 1, 2) and tune these weights in cross-validation.
+  - Give color and LBP a small spatial grid (e.g., 2x2 regions) only if they perform poorly alone. They stay small, so they are not reduced.
+  - **Resulting size:** about 150 (HOG after PCA) + 24 (color) + 160 (LBP) = **~330 features per image**, down from ~10,400, with the three feature types in balance.
+  - Everything is fit on the training set only. Implement it with a `ColumnTransformer` (one `StandardScaler` + `PCA` pipeline for HOG, `StandardScaler` for the other blocks), followed by the block weighting step and the SVM, all inside one `Pipeline`.
 
 ### Step 4: Scale the features
 - `StandardScaler`, fit on train only, applied to validation and test.
